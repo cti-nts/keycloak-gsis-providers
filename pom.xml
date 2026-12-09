@@ -27,14 +27,17 @@
     <build.java>${java.version}</build.java>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <main.java.package>gr.cti.nts</main.java.package>
-    <keycloak.version>22.0.5</keycloak.version>
-    <lombok.version>1.18.46</lombok.version>
+    <!-- Default build targets the latest Keycloak. Use -Pkeycloak-20 for Keycloak 20. -->
+    <keycloak.version>26.8.2</keycloak.version>
+    <keycloak.flavor>26</keycloak.flavor>
+    <main.sources>${project.basedir}/src/main/java</main.sources>
     <auto-service.version>1.1.1</auto-service.version>
+    <junit.version>5.14.5</junit.version>
   </properties>
 
   <build>
-    <finalName>${project.artifactId}-java-${build.java}-v${project.version}</finalName>
-    <sourceDirectory>src/main/java</sourceDirectory>
+    <finalName>${project.artifactId}-keycloak-${keycloak.flavor}-java-${build.java}-v${project.version}</finalName>
+    <sourceDirectory>${main.sources}</sourceDirectory>
     <pluginManagement>
       <plugins>
         <plugin>
@@ -70,13 +73,13 @@
                 <artifactId>auto-service</artifactId>
                 <version>${auto-service.version}</version>
               </path>
-              <path>
-                <groupId>org.projectlombok</groupId>
-                <artifactId>lombok</artifactId>
-                <version>${lombok.version}</version>
-              </path>
             </annotationProcessorPaths>
           </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.5.6</version>
         </plugin>
         <!-- put the git sha in the code -->
         <plugin>
@@ -207,16 +210,77 @@
         </plugin>
       </plugins>
     </pluginManagement>
+    <plugins>
+      <!-- the Keycloak calls that differ between Keycloak versions -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <id>add-keycloak-flavor-source</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>add-source</goal>
+            </goals>
+            <configuration>
+              <sources>
+                <source>src/keycloak-${keycloak.flavor}/java</source>
+              </sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
   </build>
 
+  <profiles>
+    <profile>
+      <id>keycloak-20</id>
+      <properties>
+        <keycloak.version>20.0.5</keycloak.version>
+        <keycloak.flavor>20</keycloak.flavor>
+        <java.version>11</java.version>
+        <main.sources>${project.build.directory}/generated-sources/javax</main.sources>
+      </properties>
+      <build>
+        <plugins>
+          <!-- Keycloak 20 still uses javax.ws.rs, so compile a copy of src/main/java with the
+          imports renamed -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <version>3.2.0</version>
+            <executions>
+              <execution>
+                <id>javax-sources</id>
+                <phase>generate-sources</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <delete dir="${main.sources}" />
+                    <copy todir="${main.sources}" encoding="UTF-8">
+                      <fileset dir="${project.basedir}/src/main/java" />
+                      <filterchain>
+                        <tokenfilter>
+                          <replacestring from="import jakarta.ws.rs." to="import javax.ws.rs." />
+                        </tokenfilter>
+                      </filterchain>
+                    </copy>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+
   <dependencies>
-    <!-- annotation processing helpers for logging and services -->
-    <dependency>
-      <groupId>org.projectlombok</groupId>
-      <artifactId>lombok</artifactId>
-      <version>${lombok.version}</version>
-      <scope>provided</scope>
-    </dependency>
+    <!-- annotation processing helper for services -->
     <dependency>
       <groupId>com.google.auto.service</groupId>
       <artifactId>auto-service</artifactId>
@@ -241,6 +305,13 @@
       <artifactId>keycloak-services</artifactId>
       <version>${keycloak.version}</version>
       <scope>provided</scope>
+    </dependency>
+    <!-- test deps -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 

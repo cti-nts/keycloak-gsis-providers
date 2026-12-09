@@ -10,8 +10,37 @@ This [Keycloak](https://www.keycloak.org/) plugin adds production and testing id
 
 - [TAXISnet OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) testing environment (gsis-taxis-test)
 - [TAXISnet OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) production environment (gsis-taxis)
+- [TAXISnet OAuth2.0 OTP authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) testing environment (gsis-taxis-otp-test)
+- [TAXISnet OAuth2.0 OTP authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) production environment (gsis-taxis-otp)
 - [Employees OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oAuth2.0.PA) testing environment (gsis-govuser-test)
 - [Employees OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oAuth2.0.PA) production environment (gsis-govuser)
+
+### Service endpoints
+
+Each provider talks to a fixed base URL. The `/oauth/authorize`, `/oauth/token`, `/userinfo` and `/logout` endpoints hang off it.
+
+| Provider | Default base URL |
+| --- | --- |
+| gsis-taxis | `https://oauth2.gsis.gr/oauth2server` |
+| gsis-taxis-test | `https://test.gsis.gr/oauth2server` |
+| gsis-taxis-otp | `https://oauth2.gsis.gr/oauth2serverotp` |
+| gsis-taxis-otp-test | `https://test.gsis.gr/oauth2serverpilototp` |
+| gsis-govuser | `https://oauth2.gsis.gr/oauth2servergov` |
+| gsis-govuser-test | `https://test.gsis.gr/oauth2servergov` |
+
+The OTP services sit on the same hosts as the standard ones, under a different context root.
+
+The base URL of a provider can be changed with the `base-url` option of the `social` SPI, if GSIS moves a service or you want to point a provider at another environment:
+
+```shell
+# environment
+KC_SPI_SOCIAL_GSIS_TAXIS_OTP_TEST_BASE_URL=https://test.gsis.gr/oauth2serverpilototp
+
+# or command line
+bin/kc.sh start --spi-social-gsis-taxis-otp-test-base-url=https://test.gsis.gr/oauth2serverpilototp
+```
+
+The value must be an `https` URL without credentials, query or fragment, otherwise Keycloak fails to start. It applies to every realm of the server.
 
 ## How to get permissions for using Gsis OAuth 2.0 authentication services for your application
 
@@ -25,7 +54,14 @@ You must acquire separate permission (separate `clientId`) for each specific app
 
 ## Installation
 
-**Quick**: Download the [latest jar release](https://github.com/cti-nts/keycloak-gsis-providers/releases) from the Releases page. Then deploy it into the `$KEYCLOAK_HOME/standalone/deployments/` directory.
+**Quick**: Download the [latest jar release](https://github.com/cti-nts/keycloak-gsis-providers/releases) from the Releases page. Then copy it into the `$KEYCLOAK_HOME/providers/` directory and restart Keycloak.
+
+There are two jars, pick the one that matches your Keycloak:
+
+| Jar | Keycloak |
+| --- | --- |
+| `keycloak-gsis-providers-keycloak-20-*.jar` | 20.x |
+| `keycloak-gsis-providers-keycloak-26-*.jar` | latest (built against 26.8) |
 
 You will need a functional Keycloak deployment. You can read the [Keycloak getting started guide](https://www.keycloak.org/docs/latest/getting_started/) for instructions on setting up a Keycloak instance. You can also [run Keycloak as a Docker Container](https://www.keycloak.org/getting-started/getting-started-docker), or deploy Keycloak on Kubernetes via [plain manifest](https://www.keycloak.org/getting-started/getting-started-kube) or using the [Keycloak Operator](https://www.keycloak.org/getting-started/getting-started-operator-kubernetes).
 
@@ -35,6 +71,8 @@ After successfully installing the extension the following options will be availa
 
 - GsisTaxisTest (TAXISnet testing)
 - GsisTaxis (TAXISnet production)
+- GsisTaxisOtpTest (TAXISnet OTP testing)
+- GsisTaxisOtp (TAXISnet OTP production)
 - GsisGovuserTest (Employees testing)
 - GsisGovUser (Employees production)
 
@@ -63,7 +101,9 @@ In Identity Provider Mapper page Select `Attribute Importer` as `Mapper Type` to
 
 ## Build from Source
 
-Clone this repository and run `mvn package`. You will find `keycloak-gsis-providers-{version}.jar` under the target directory.
+Clone this repository and run `mvn package` for the latest Keycloak, or `mvn package -Pkeycloak-20` for Keycloak 20. You will find `keycloak-gsis-providers-keycloak-{26,20}-java-{java}-v{version}.jar` under the target directory.
+
+All the code lives in `src/main/java` and is written for the latest Keycloak. The few Keycloak calls that changed between versions go through `GsisKeycloakCompat`, which has one variant in `src/keycloak-20/java` and one in `src/keycloak-26/java`. Keycloak 20 still uses `javax.ws.rs`, so the `keycloak-20` profile compiles a copy of `src/main/java` with those imports renamed.
 
 ## Licence
 

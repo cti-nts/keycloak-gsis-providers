@@ -1,0 +1,52 @@
+/*
+ * Copyright 2021 Greek School Network and Networking Technologies Directorate (https://www.cti.gr/nts-department/),
+ * Konstantinos Togias (ktogias@cti.gr) and/or their affiliates and other contributors as indicated
+ * by the @author tags.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+
+package gr.cti.nts.keycloak.idp.social.gsis;
+
+import org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider;
+import org.keycloak.broker.oidc.OAuth2IdentityProviderConfig;
+import org.keycloak.broker.provider.BrokeredIdentityContext;
+import org.keycloak.events.EventBuilder;
+import org.keycloak.models.KeycloakSession;
+import org.keycloak.models.RealmModel;
+import org.keycloak.models.UserSessionModel;
+
+/**
+ * The Keycloak calls that differ between the supported Keycloak versions, this is the Keycloak 26
+ * variant. Only code that can't be the same for both belongs here.
+ */
+abstract class GsisKeycloakCompat
+    extends AbstractOAuth2IdentityProvider<OAuth2IdentityProviderConfig> {
+
+  GsisKeycloakCompat(KeycloakSession session, OAuth2IdentityProviderConfig config) {
+    super(session, config);
+  }
+
+  BrokeredIdentityContext newBrokeredIdentityContext(String id) {
+    return new BrokeredIdentityContext(id, getConfig());
+  }
+
+  static UserSessionModel findUserSession(KeycloakSession session, RealmModel realm, String id) {
+    return session.sessions().getUserSession(realm, id);
+  }
+
+  protected static class CompatEndpoint extends Endpoint {
+    protected CompatEndpoint(AuthenticationCallback callback, RealmModel realm, EventBuilder event,
+        GsisKeycloakCompat provider) {
+      super(callback, realm, event, provider);
+    }
+  }
+}

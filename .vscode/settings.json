@@ -17,6 +17,7 @@
   "yaml.format.printWidth": 100,
   "java.format.settings.url": "https://raw.githubusercontent.com/google/styleguide/gh-pages/eclipse-java-google-style.xml",
   "java.format.settings.profile": "GoogleStyle",
+  "java.settings.url": ".vscode/jdt.prefs",
   "[java]": {
     "editor.defaultFormatter": "redhat.java",
     "editor.formatOnSave": true

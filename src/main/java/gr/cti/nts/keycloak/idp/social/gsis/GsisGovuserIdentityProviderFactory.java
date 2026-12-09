@@ -17,7 +17,6 @@
 package gr.cti.nts.keycloak.idp.social.gsis;
 
 import org.keycloak.broker.oidc.OAuth2IdentityProviderConfig;
-import org.keycloak.broker.provider.AbstractIdentityProviderFactory;
 import org.keycloak.broker.social.SocialIdentityProviderFactory;
 import org.keycloak.models.IdentityProviderModel;
 import org.keycloak.models.KeycloakSession;
@@ -26,10 +25,13 @@ import com.google.auto.service.AutoService;
 @SuppressWarnings("rawtypes")
 @AutoService(SocialIdentityProviderFactory.class)
 public class GsisGovuserIdentityProviderFactory
-    extends AbstractIdentityProviderFactory<GsisGovuserIdentityProvider>
-    implements SocialIdentityProviderFactory<GsisGovuserIdentityProvider> {
+    extends GsisAbstractIdentityProviderFactory<GsisGovuserIdentityProvider> {
 
   public static final String PROVIDER_ID = "gsis-govuser";
+
+  public GsisGovuserIdentityProviderFactory() {
+    super(GsisGovuserIdentityProvider.DEFAULT_BASE_URL);
+  }
 
   @Override
   public String getName() {
@@ -37,13 +39,10 @@ public class GsisGovuserIdentityProviderFactory
   }
 
   @Override
-  public GsisGovuserIdentityProvider create(KeycloakSession session, IdentityProviderModel model) {
-    return new GsisGovuserIdentityProvider(session, new OAuth2IdentityProviderConfig(model));
-  }
-
-  @Override
-  public OAuth2IdentityProviderConfig createConfig() {
-    return new OAuth2IdentityProviderConfig();
+  public GsisGovuserIdentityProvider create(KeycloakSession session,
+      IdentityProviderModel model) {
+    return new GsisGovuserIdentityProvider(session, new OAuth2IdentityProviderConfig(model),
+        getEndpoints());
   }
 
   @Override
