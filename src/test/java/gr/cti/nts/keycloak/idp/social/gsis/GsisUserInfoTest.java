@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.xml.sax.SAXException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -45,6 +47,34 @@ class GsisUserInfoTest {
   }
 
   @Test
+  void refusesAnswerWithoutTaxId() {
+    assertThrows(IllegalArgumentException.class,
+        () -> GsisUserInfo.parse("<root><userinfo userid=\"Usernull\"/></root>"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"null", " null ", "NULL"})
+  void refusesNullAsTaxId(String taxId) {
+    assertThrows(IllegalArgumentException.class, () -> GsisUserInfo
+        .parse("<root><userinfo userid=\"Usernull\" taxid=\"" + taxId + "\"/></root>"));
+  }
+
+  @Test
+  void emptyTaxIdIsLeftAlone() throws Exception {
+    ObjectNode profile = GsisUserInfo.parse("<root><userinfo userid=\"u1\" taxid=\"\"/></root>");
+
+    assertEquals("", profile.get("taxid").asText());
+  }
+
+  @Test
+  void missingUseridIsLeftOut() throws Exception {
+    ObjectNode profile = GsisUserInfo.parse("<root><userinfo taxid=\"000000000\"/></root>");
+
+    assertFalse(profile.has("userid"));
+    assertEquals("000000000", profile.get("taxid").asText());
+  }
+
+  @Test
   void emptyAttributesStayEmpty() throws Exception {
     ObjectNode profile =
         GsisUserInfo.parse("<root><userinfo userid=\"u1\" taxid=\"000000000\" firstname=\"\""
@@ -64,8 +94,9 @@ class GsisUserInfoTest {
   }
 
   @Test
-  void emptyWhenThereIsNoUserinfoElement() throws Exception {
-    assertEquals(0, GsisUserInfo.parse("<error>invalid_token</error>").size());
+  void refusesAnswerWithoutUserinfoElement() {
+    assertThrows(IllegalArgumentException.class,
+        () -> GsisUserInfo.parse("<error>invalid_token</error>"));
   }
 
   @Test

@@ -25,14 +25,19 @@ import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /** Reads the XML answer of the Gsis userinfo endpoint. */
 public final class GsisUserInfo {
 
+  static final String USER_ID = "userid";
+
+  static final String TAX_ID = "taxid";
+
   static final String[] FIELDS =
-      {"userid", "taxid", "lastname", "firstname", "fathername", "mothername", "birthyear"};
+      {USER_ID, TAX_ID, "lastname", "firstname", "fathername", "mothername", "birthyear"};
 
   /**
    * What this plugin has always sent for an attribute gsis left out. Applications built on it
@@ -42,7 +47,12 @@ public final class GsisUserInfo {
 
   private GsisUserInfo() {}
 
-  /** An attribute missing from the answer becomes {@link #MISSING}. */
+  /**
+   * An attribute missing from the answer becomes {@link #MISSING}, except for the userid, which is
+   * left out so the login can be refused, and the tax id.
+   *
+   * @throws IllegalArgumentException if gsis sent no tax id
+   */
   public static ObjectNode parse(String xml)
       throws IOException, SAXException, ParserConfigurationException {
     SAXParserFactory parserFactory = SAXParserFactory.newInstance();
@@ -65,12 +75,28 @@ public final class GsisUserInfo {
             if ("userinfo".equals(qName)) {
               for (String field : FIELDS) {
                 String value = attributes.getValue(field);
-                profile.put(field, value != null ? value : MISSING);
+                if (value != null) {
+                  profile.put(field, value);
+                } else if (!USER_ID.equals(field) && !TAX_ID.equals(field)) {
+                  profile.put(field, MISSING);
+                }
               }
             }
           }
         });
 
+    checkTaxId(profile);
+
     return profile;
+  }
+
+  // gsis has answered with the userid "Usernull" and no tax id. Every such login lands on the same
+  // Keycloak user, whoever the person is.
+  private static void checkTaxId(ObjectNode profile) {
+    JsonNode taxId = profile.get(TAX_ID);
+
+    if (taxId == null || MISSING.equalsIgnoreCase(taxId.asText().trim())) {
+      throw new IllegalArgumentException("The gsis userinfo answer has no tax id");
+    }
   }
 }

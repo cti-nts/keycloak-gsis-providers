@@ -73,6 +73,11 @@ public abstract class GsisAbstractIdentityProvider extends GsisKeycloakCompat
   protected BrokeredIdentityContext extractIdentityFromProfile(EventBuilder event,
       JsonNode profile) {
     String username = getJsonProperty(profile, "userid");
+
+    if (username == null || username.trim().isEmpty()) {
+      throw new IdentityBrokerException("No userid in the gsis user profile.");
+    }
+
     OAuth2IdentityProviderConfig config = getConfig();
     BrokeredIdentityContext user = newBrokeredIdentityContext(username);
 
