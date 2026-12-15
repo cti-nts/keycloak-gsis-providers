@@ -10,6 +10,8 @@ This [Keycloak](https://www.keycloak.org/) plugin adds production and testing id
 
 - [TAXISnet OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) testing environment (gsis-taxis-test)
 - [TAXISnet OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) production environment (gsis-taxis)
+- [TAXISnet OAuth2.0 OTP authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) testing environment (gsis-taxis-otp-test)
+- [TAXISnet OAuth2.0 OTP authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oauth20) production environment (gsis-taxis-otp)
 - [Employees OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oAuth2.0.PA) testing environment (gsis-govuser-test)
 - [Employees OAuth2.0 authentication service](https://www.gsis.gr/dimosia-dioikisi/ked/webservices/oAuth2.0.PA) production environment (gsis-govuser)
 
@@ -21,17 +23,21 @@ Each provider talks to a fixed base URL. The `/oauth/authorize`, `/oauth/token`,
 | --- | --- |
 | gsis-taxis | `https://oauth2.gsis.gr/oauth2server` |
 | gsis-taxis-test | `https://test.gsis.gr/oauth2server` |
+| gsis-taxis-otp | `https://oauth2.gsis.gr/oauth2serverotp` |
+| gsis-taxis-otp-test | `https://test.gsis.gr/oauth2serverpilototp` |
 | gsis-govuser | `https://oauth2.gsis.gr/oauth2servergov` |
 | gsis-govuser-test | `https://test.gsis.gr/oauth2servergov` |
+
+The OTP services sit on the same hosts as the standard ones, under a different context root.
 
 The base URL of a provider can be changed with the `base-url` option of the `social` SPI, if GSIS moves a service or you want to point a provider at another environment:
 
 ```shell
 # environment
-KC_SPI_SOCIAL_GSIS_TAXIS_TEST_BASE_URL=https://gsis.example.org/oauth2server
+KC_SPI_SOCIAL_GSIS_TAXIS_OTP_TEST_BASE_URL=https://test.gsis.gr/oauth2serverpilototp
 
 # or command line
-bin/kc.sh start --spi-social-gsis-taxis-test-base-url=https://gsis.example.org/oauth2server
+bin/kc.sh start --spi-social-gsis-taxis-otp-test-base-url=https://test.gsis.gr/oauth2serverpilototp
 ```
 
 The value must be an `https` URL without credentials, query or fragment, otherwise Keycloak fails to start. It applies to every realm of the server.
@@ -66,6 +72,8 @@ After successfully installing the extension the following options will be availa
 
 - GsisTaxisTest (TAXISnet testing)
 - GsisTaxis (TAXISnet production)
+- GsisTaxisOtpTest (TAXISnet OTP testing)
+- GsisTaxisOtp (TAXISnet OTP production)
 - GsisGovuserTest (Employees testing)
 - GsisGovUser (Employees production)
 

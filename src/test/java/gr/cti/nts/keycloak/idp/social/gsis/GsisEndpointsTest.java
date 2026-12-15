@@ -31,6 +31,8 @@ class GsisEndpointsTest {
   void defaultsAreValid() {
     for (String url : new String[] {GsisTaxisIdentityProvider.DEFAULT_BASE_URL,
         GsisTaxisTestIdentityProvider.DEFAULT_BASE_URL,
+        GsisTaxisOtpIdentityProvider.DEFAULT_BASE_URL,
+        GsisTaxisOtpTestIdentityProvider.DEFAULT_BASE_URL,
         GsisGovuserIdentityProvider.DEFAULT_BASE_URL,
         GsisGovuserTestIdentityProvider.DEFAULT_BASE_URL}) {
       assertEquals(url, GsisEndpoints.of(url).getBaseUrl());
