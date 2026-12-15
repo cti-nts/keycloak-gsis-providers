@@ -16,26 +16,22 @@
 
 package gr.cti.nts.keycloak.idp.social.gsis;
 
-import java.io.IOException;
 import org.keycloak.broker.oidc.OAuth2IdentityProviderConfig;
 import org.keycloak.broker.oidc.mappers.AbstractJsonUserAttributeMapper;
 import org.keycloak.broker.provider.BrokeredIdentityContext;
 import org.keycloak.broker.provider.IdentityBrokerException;
 import org.keycloak.broker.social.SocialIdentityProvider;
-import org.keycloak.common.util.Time;
 import org.keycloak.events.Errors;
 import org.keycloak.events.EventBuilder;
 import org.keycloak.events.EventType;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserSessionModel;
-import org.keycloak.representations.AccessTokenResponse;
 import org.keycloak.services.ErrorPage;
 import org.keycloak.services.managers.AuthenticationManager;
 import org.keycloak.services.messages.Messages;
 import org.keycloak.services.resources.IdentityBrokerService;
 import org.keycloak.services.resources.RealmsResource;
-import org.keycloak.util.JsonSerialization;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -46,8 +42,6 @@ import jakarta.ws.rs.core.UriInfo;
 
 public abstract class GsisAbstractIdentityProvider extends GsisKeycloakCompat
     implements SocialIdentityProvider<OAuth2IdentityProviderConfig> {
-
-  public static final String FEDERATED_ID_TOKEN = "FEDERATED_ID_TOKEN";
 
   private final GsisEndpoints endpoints;
 
@@ -116,39 +110,14 @@ public abstract class GsisAbstractIdentityProvider extends GsisKeycloakCompat
   public Response keycloakInitiatedBrowserLogout(KeycloakSession session,
       UserSessionModel userSession, UriInfo uriInfo, RealmModel realm) {
     OAuth2IdentityProviderConfig config = getConfig();
-    String idToken = getIdTokenForLogout(session, userSession);
     String sessionId = userSession.getId();
-    UriBuilder logoutUri =
-        UriBuilder.fromUri(endpoints.getLogoutUrl()).queryParam("state", sessionId);
-
-    if (idToken != null) {
-      logoutUri.queryParam("id_token_hint", idToken);
-    }
-
     String redirect = RealmsResource.brokerUrl(uriInfo)
         .path(IdentityBrokerService.class, "getEndpoint").path(GsisEndpoint.class, "logoutResponse")
         .queryParam("state", sessionId).build(realm.getName(), config.getAlias()).toString();
-    logoutUri.queryParam("url", redirect);
+    UriBuilder logoutUri = UriBuilder.fromUri(endpoints.getLogoutUrl())
+        .queryParam("state", sessionId).queryParam("url", redirect);
 
     return Response.status(302).location(logoutUri.build(config.getClientId())).build();
-  }
-
-  private String getIdTokenForLogout(KeycloakSession session, UserSessionModel userSession) {
-    String tokenExpiration = userSession.getNote(FEDERATED_TOKEN_EXPIRATION);
-    long expirationTime = tokenExpiration == null ? 0 : Long.parseLong(tokenExpiration);
-
-    if (expirationTime > 0 && Time.currentTimeMillis() / 1000 > expirationTime) {
-      try {
-        String response =
-            requestTokenRefresh(session, userSession.getNote(FEDERATED_REFRESH_TOKEN));
-
-        return JsonSerialization.readValue(response, AccessTokenResponse.class).getIdToken();
-      } catch (IOException e) {
-        throw new RuntimeException(e);
-      }
-    }
-
-    return userSession.getNote(FEDERATED_ID_TOKEN);
   }
 
   protected static class GsisEndpoint extends CompatEndpoint {

@@ -16,11 +16,9 @@
 
 package gr.cti.nts.keycloak.idp.social.gsis;
 
-import java.io.IOException;
 import org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider;
 import org.keycloak.broker.oidc.OAuth2IdentityProviderConfig;
 import org.keycloak.broker.provider.BrokeredIdentityContext;
-import org.keycloak.broker.provider.util.SimpleHttp;
 import org.keycloak.events.EventBuilder;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
@@ -42,14 +40,6 @@ abstract class GsisKeycloakCompat
     context.setIdpConfig(getConfig());
 
     return context;
-  }
-
-  String requestTokenRefresh(KeycloakSession session, String refreshToken) throws IOException {
-    SimpleHttp request = SimpleHttp.doPost(getConfig().getTokenUrl(), session)
-        .param(OAUTH2_GRANT_TYPE_REFRESH_TOKEN, refreshToken)
-        .param(OAUTH2_PARAMETER_GRANT_TYPE, OAUTH2_GRANT_TYPE_REFRESH_TOKEN);
-
-    return authenticateTokenRequest(request).asString();
   }
 
   static UserSessionModel findUserSession(KeycloakSession session, RealmModel realm, String id) {
