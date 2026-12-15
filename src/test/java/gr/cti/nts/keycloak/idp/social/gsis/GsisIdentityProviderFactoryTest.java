@@ -26,8 +26,8 @@ class GsisIdentityProviderFactoryTest {
     }
     Collections.sort(ids);
 
-    assertEquals(Arrays.asList("gsis-govuser", "gsis-govuser-test", "gsis-taxis",
-        "gsis-taxis-test"), ids);
+    assertEquals(Arrays.asList("gsis-govuser", "gsis-govuser-test", "gsis-taxis", "gsis-taxis-otp",
+        "gsis-taxis-otp-test", "gsis-taxis-test"), ids);
 
     List<String> mapped = Arrays.asList(new GsisUserAttributeMapper().getCompatibleProviders());
     Collections.sort(mapped);
@@ -37,14 +37,14 @@ class GsisIdentityProviderFactoryTest {
 
   @Test
   void usesDefaultBaseUrlWhenNotConfigured() {
-    GsisTaxisIdentityProviderFactory factory = new GsisTaxisIdentityProviderFactory();
+    GsisTaxisOtpIdentityProviderFactory factory = new GsisTaxisOtpIdentityProviderFactory();
     factory.init(scope(null));
 
-    assertEquals("https://oauth2.gsis.gr/oauth2server", factory.getEndpoints().getBaseUrl());
+    assertEquals("https://oauth2.gsis.gr/oauth2serverotp", factory.getEndpoints().getBaseUrl());
 
     factory.init(scope("  "));
 
-    assertEquals("https://oauth2.gsis.gr/oauth2server", factory.getEndpoints().getBaseUrl());
+    assertEquals("https://oauth2.gsis.gr/oauth2serverotp", factory.getEndpoints().getBaseUrl());
   }
 
   @Test
