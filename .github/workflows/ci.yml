@@ -16,14 +16,23 @@ permissions:
 
 jobs:
   build:
-    name: Java ${{ matrix.java }}
+    name: Keycloak ${{ matrix.keycloak }}, Java ${{ matrix.java }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     strategy:
       fail-fast: false
       matrix:
+        keycloak: ["12", "22", "25", "26"]
         java: ["17", "21", "25"]
+        include:
+          # the keycloak-12 profile targets Java 11 by default
+          - keycloak: "12"
+            java: "11"
+
+    env:
+      JAVA: ${{ matrix.java }}
+      PROFILE: ${{ matrix.keycloak != '26' && format('-Pkeycloak-{0}', matrix.keycloak) || '' }}
 
     steps:
       - name: Clone repository
@@ -38,16 +47,16 @@ jobs:
           distribution: "temurin"
           cache: maven
 
-      - name: Extract version
-        id: version
-        run: echo "version=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_OUTPUT
+      - name: Build and test
+        run: mvn -B package $PROFILE "-Djava.version=$JAVA" "-Dbuild.java=$JAVA"
 
-      - name: Build
-        run: mvn -B package -Djava.version=${{ matrix.java }} -Dbuild.java=${{ matrix.java }}
+      - name: Get jar name
+        id: jar
+        run: echo "name=$(basename target/keycloak-gsis-providers-*.jar .jar)" >> "$GITHUB_OUTPUT"
 
       - name: Upload jar file
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: keycloak-gsis-providers-java-${{ matrix.java }}-v${{ steps.version.outputs.version }}
-          path: target/keycloak-gsis-providers-java-${{ matrix.java }}-v*.jar
+          name: ${{ steps.jar.outputs.name }}
+          path: target/${{ steps.jar.outputs.name }}.jar
           if-no-files-found: error
