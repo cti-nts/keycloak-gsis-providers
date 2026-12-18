@@ -42,6 +42,18 @@ bin/kc.sh start --spi-social-gsis-taxis-otp-test-base-url=https://test.gsis.gr/o
 
 The value must be an `https` URL without credentials, query or fragment, otherwise Keycloak fails to start. It applies to every realm of the server.
 
+On the WildFly distribution (Keycloak 16 and older, and the legacy distribution of 17 to 19) the same option is the `baseUrl` property of the provider in `standalone.xml`:
+
+```xml
+<spi name="social">
+    <provider name="gsis-taxis-otp-test" enabled="true">
+        <properties>
+            <property name="baseUrl" value="https://test.gsis.gr/oauth2serverpilototp"/>
+        </properties>
+    </provider>
+</spi>
+```
+
 ## How to get permissions for using Gsis OAuth 2.0 authentication services for your application
 
 In order to be able to use Gsis OAuth 2.0 authentication services you need to request permission from GSIS. Instructions can be found at the [Interoperability Center of the Ministry of Digital Governance (KE.D) website](https://www.gsis.gr/en/public-administration/ked).
@@ -54,13 +66,13 @@ You must acquire separate permission (separate `clientId`) for each specific app
 
 ## Installation
 
-**Quick**: Download the [latest jar release](https://github.com/cti-nts/keycloak-gsis-providers/releases) from the Releases page. Then copy it into the `$KEYCLOAK_HOME/providers/` directory and restart Keycloak.
+**Quick**: Download the [latest jar release](https://github.com/cti-nts/keycloak-gsis-providers/releases) from the Releases page. Then copy it into the `$KEYCLOAK_HOME/providers/` directory and restart Keycloak. On the WildFly distribution, deploy it into the `$KEYCLOAK_HOME/standalone/deployments/` directory instead.
 
 There are four jars, pick the one that matches your Keycloak:
 
 | Jar | Keycloak |
 | --- | --- |
-| `keycloak-gsis-providers-keycloak-20-*.jar` | 20.x |
+| `keycloak-gsis-providers-keycloak-18-*.jar` | 12 to 20 |
 | `keycloak-gsis-providers-keycloak-22-*.jar` | 22 to 24 |
 | `keycloak-gsis-providers-keycloak-25-*.jar` | 25.0 to 26.3 |
 | `keycloak-gsis-providers-keycloak-26-*.jar` | 26.5 or later (built against 26.8) |
@@ -103,9 +115,9 @@ In Identity Provider Mapper page Select `Attribute Importer` as `Mapper Type` to
 
 ## Build from Source
 
-Clone this repository and run `mvn package` for the latest Keycloak, `mvn package -Pkeycloak-25` for Keycloak 25.0 to 26.3, `mvn package -Pkeycloak-22` for Keycloak 22 to 24, or `mvn package -Pkeycloak-20` for Keycloak 20. You will find `keycloak-gsis-providers-keycloak-{26,25,22,20}-java-{java}-v{version}.jar` under the target directory.
+Clone this repository and run `mvn package` for the latest Keycloak, `mvn package -Pkeycloak-25` for Keycloak 25.0 to 26.3, `mvn package -Pkeycloak-22` for Keycloak 22 to 24, or `mvn package -Pkeycloak-18` for Keycloak 12 to 20. You will find `keycloak-gsis-providers-keycloak-{26,25,22,18}-java-{java}-v{version}.jar` under the target directory.
 
-All the code lives in `src/main/java` and is written for the latest Keycloak. The few Keycloak calls that changed between versions go through `GsisKeycloakCompat`, which has one variant each in `src/keycloak-20/java`, `src/keycloak-22/java`, `src/keycloak-25/java` and `src/keycloak-26/java`. Keycloak 20 still uses `javax.ws.rs`, so the `keycloak-20` profile compiles a copy of `src/main/java` with those imports renamed.
+All the code lives in `src/main/java` and is written for the latest Keycloak. The few Keycloak calls that changed between versions go through `GsisKeycloakCompat`, which has one variant each in `src/keycloak-18/java`, `src/keycloak-22/java`, `src/keycloak-25/java` and `src/keycloak-26/java`. Keycloak 20 and older use `javax.ws.rs`, so the `keycloak-18` profile compiles a copy of `src/main/java` with those imports renamed.
 
 ## Licence
 

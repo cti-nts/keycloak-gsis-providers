@@ -25,10 +25,9 @@ import org.keycloak.events.EventBuilder;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserSessionModel;
-import static org.keycloak.utils.LockObjectsForModification.lockUserSessionsForModification;
 
 /**
- * The Keycloak calls that differ between the supported Keycloak versions, this is the Keycloak 20
+ * The Keycloak calls that differ between the supported Keycloak versions, this is the Keycloak 18
  * variant. Only code that can't be the same for all of them belongs here.
  */
 abstract class GsisKeycloakCompat
@@ -54,8 +53,7 @@ abstract class GsisKeycloakCompat
   }
 
   static UserSessionModel findUserSession(KeycloakSession session, RealmModel realm, String id) {
-    return lockUserSessionsForModification(session,
-        () -> session.sessions().getUserSession(realm, id));
+    return session.sessions().getUserSession(realm, id);
   }
 
   protected static class CompatEndpoint extends Endpoint {

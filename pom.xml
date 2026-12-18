@@ -28,7 +28,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <main.java.package>gr.cti.nts</main.java.package>
     <!-- Default build targets the latest Keycloak. Use -Pkeycloak-25, -Pkeycloak-22 or
-    -Pkeycloak-20 for the older ones. -->
+    -Pkeycloak-18 for the older ones. -->
     <keycloak.version>26.8.2</keycloak.version>
     <keycloak.flavor>26</keycloak.flavor>
     <main.sources>${project.basedir}/src/main/java</main.sources>
@@ -251,16 +251,16 @@
       </properties>
     </profile>
     <profile>
-      <id>keycloak-20</id>
+      <id>keycloak-18</id>
       <properties>
-        <keycloak.version>20.0.5</keycloak.version>
-        <keycloak.flavor>20</keycloak.flavor>
+        <keycloak.version>18.0.0</keycloak.version>
+        <keycloak.flavor>18</keycloak.flavor>
         <java.version>11</java.version>
         <main.sources>${project.build.directory}/generated-sources/javax</main.sources>
       </properties>
       <build>
         <plugins>
-          <!-- Keycloak 20 still uses javax.ws.rs, so compile a copy of src/main/java with the
+          <!-- Keycloak 20 and older use javax.ws.rs, so compile a copy of src/main/java with the
           imports renamed -->
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
